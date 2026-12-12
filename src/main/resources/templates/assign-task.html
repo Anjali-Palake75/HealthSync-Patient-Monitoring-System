@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Assign Care Task - HealthSync</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #243047;
+        }
+
+        header {
+            background: #1769aa;
+            color: white;
+            padding: 22px 5%;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        main {
+            max-width: 700px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000012;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid #93c5fd;
+            border-color: #1769aa;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            background: #1769aa;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 22px;
+        }
+
+        .button:hover {
+            background: #105487;
+        }
+
+        .secondary {
+            background: #64748b;
+            margin-left: 8px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .hint {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>HealthSync</h1>
+    <p>Assign Patient Care Task</p>
+</header>
+
+<main>
+
+    <div class="form-card">
+
+        <h2>New Care Task</h2>
+
+        <p>Assign a task to a nurse for an existing patient.</p>
+
+        <div th:if="${errorMessage}"
+             class="message error"
+             th:text="${errorMessage}">
+            Please check the form.
+        </div>
+
+        <form th:action="@{/doctor/tasks}" method="post">
+
+            <label for="patientId">Select Patient</label>
+
+            <select id="patientId"
+                    name="patientId"
+                    required>
+
+                <option value="">-- Select a patient --</option>
+
+                <option th:each="patient : ${patients}"
+                        th:value="${patient.id}"
+                        th:text="${patient.fullName + ' (ID: ' + patient.id + ')'}">
+                    Patient Name
+                </option>
+
+            </select>
+
+            <p class="hint"
+               th:if="${#lists.isEmpty(patients)}">
+                No patients are registered. Add a patient first.
+            </p>
+
+            <label for="nurseId">Assign Nurse</label>
+
+            <select id="nurseId"
+                    name="nurseId"
+                    required>
+
+                <option value="">-- Select a nurse --</option>
+
+                <option th:each="nurse : ${nurses}"
+                        th:value="${nurse.id}"
+                        th:text="${nurse.fullName + ' (' + nurse.email + ')'}">
+                    Nurse Name
+                </option>
+
+            </select>
+
+            <p class="hint"
+               th:if="${#lists.isEmpty(nurses)}">
+                No nurse accounts are available. Create a nurse account first.
+            </p>
+
+            <label for="description">Task Description</label>
+
+            <textarea id="description"
+                      name="description"
+                      maxlength="1000"
+                      placeholder="Example: Record the patient's temperature and blood pressure."
+                      required></textarea>
+
+            <label for="dueDate">Due Date</label>
+
+            <input type="date"
+                   id="dueDate"
+                   name="dueDate"
+                   th:attr="min=${today}"
+                   required>
+
+            <br>
+
+            <button type="submit" class="button"
+                    th:disabled="${#lists.isEmpty(patients) or #lists.isEmpty(nurses)}">
+                Assign Task
+            </button>
+
+            <a th:href="@{/doctor/tasks}"
+               class="button secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+</html>

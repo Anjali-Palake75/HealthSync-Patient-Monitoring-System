@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Patient Records | HealthSync</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #1769aa;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        header h1 {
+            font-size: 26px;
+        }
+
+        header p {
+            font-size: 13px;
+            margin-top: 5px;
+            color: #e0f2fe;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .primary-button {
+            background: #1769aa;
+            color: white;
+        }
+
+        .primary-button:hover {
+            background: #12558b;
+        }
+
+        .light-button {
+            background: white;
+            color: #1769aa;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            margin-bottom: 22px;
+        }
+
+        .page-heading h2 {
+            color: #1769aa;
+            margin-bottom: 8px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+        }
+
+        .message {
+            padding: 13px 16px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 14px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #1769aa;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .edit-button {
+            display: inline-block;
+            background: #1769aa;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .edit-button:hover {
+            background: #12558b;
+        }
+
+        .delete-button {
+            background: #dc2626;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .delete-button:hover {
+            background: #b91c1c;
+        }
+
+        .empty-state {
+            padding: 35px 15px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .empty-state p {
+            margin: 12px 0 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <h1>HealthSync</h1>
+            <p>Real-Time Patient Management System</p>
+        </div>
+
+        <div class="header-actions">
+
+            <a th:href="@{/doctor/dashboard}"
+               class="button light-button">
+                Dashboard
+            </a>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="button light-button">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+    </header>
+
+    <main>
+
+        <div class="page-heading">
+            <h2>Patient Records</h2>
+            <p>View and manage registered patient information.</p>
+        </div>
+
+        <div th:if="${successMessage}"
+             class="message success"
+             th:text="${successMessage}">
+        </div>
+
+        <div th:if="${errorMessage}"
+             class="message error"
+             th:text="${errorMessage}">
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <a th:href="@{/doctor/patients/add}"
+               class="button primary-button">
+                + Add New Patient
+            </a>
+        </div>
+
+        <div class="table-container">
+
+            <table th:if="${not #lists.isEmpty(patients)}">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Contact Number</th>
+                        <th>Medical Information</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="patient : ${patients}">
+
+                        <td th:text="${patient.id}"></td>
+
+                        <td th:text="${patient.fullName}"></td>
+
+                        <td th:text="${patient.age}"></td>
+
+                        <td th:text="${patient.gender}"></td>
+
+                        <td th:text="${patient.contactNumber}"></td>
+
+                        <td>
+                            <span
+                                th:if="${patient.medicalInformation != null
+                                    and !#strings.isEmpty(patient.medicalInformation)}"
+                                th:text="${patient.medicalInformation}">
+                            </span>
+
+                            <span
+                                th:unless="${patient.medicalInformation != null
+                                    and !#strings.isEmpty(patient.medicalInformation)}">
+                                Not provided
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <a th:href="@{/doctor/patients/edit/{id}(id=${patient.id})}"
+                               class="edit-button">
+                                Edit
+                            </a>
+
+                            <form
+                                th:action="@{/doctor/patients/delete/{id}(id=${patient.id})}"
+                                method="post"
+                                style="display:inline;"
+                                onsubmit="return confirm('Are you sure you want to delete this patient record?');">
+
+                                <button type="submit"
+                                        class="delete-button">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+            <div th:if="${#lists.isEmpty(patients)}"
+                 class="empty-state">
+
+                <h3>No Patients Found</h3>
+
+                <p>
+                    No patient records have been added yet.
+                    Register your first patient to get started.
+                </p>
+
+                <a th:href="@{/doctor/patients/add}"
+                   class="button primary-button">
+                    Add First Patient
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        &copy; 2026 HealthSync. Real-Time Patient Management System.
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Appointment | HealthSync</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f6fc;
+            color: #263449;
+        }
+
+        header {
+            background: #1769aa;
+            color: white;
+            padding: 20px 6%;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 92%;
+            margin: 35px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px #00000012;
+        }
+
+        h2 {
+            color: #1769aa;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .error {
+            color: #c62828;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        button, .cancel {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        button {
+            background: #1769aa;
+            color: white;
+        }
+
+        .cancel {
+            background: #e5eaf0;
+            color: #263449;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>HealthSync | Edit Appointment</h1>
+</header>
+
+<div class="container">
+
+    <h2>Update Appointment</h2>
+
+    <form th:action="@{/doctor/appointments/edit/{id}(id=${appointmentId})}"
+          th:object="${appointmentForm}"
+          method="post">
+
+        <label for="patientId">Select Patient</label>
+
+        <select id="patientId" th:field="*{patientId}" required>
+            <option value="">-- Select Patient --</option>
+
+            <option th:each="patient : ${patients}"
+                    th:value="${patient.id}"
+                    th:text="${patient.fullName + ' (ID: ' + patient.id + ')'}">
+            </option>
+        </select>
+
+        <div class="error"
+             th:if="${#fields.hasErrors('patientId')}"
+             th:errors="*{patientId}">
+        </div>
+
+        <label for="appointmentDateTime">Appointment Date and Time</label>
+
+        <input type="datetime-local"
+               id="appointmentDateTime"
+               th:field="*{appointmentDateTime}"
+               required>
+
+        <div class="error"
+             th:if="${#fields.hasErrors('appointmentDateTime')}"
+             th:errors="*{appointmentDateTime}">
+        </div>
+
+        <label for="reason">Reason for Appointment</label>
+
+        <textarea id="reason"
+                  th:field="*{reason}"
+                  maxlength="500"
+                  required></textarea>
+
+        <div class="error"
+             th:if="${#fields.hasErrors('reason')}"
+             th:errors="*{reason}">
+        </div>
+
+        <label for="status">Appointment Status</label>
+
+        <select id="status" th:field="*{status}" required>
+            <option value="SCHEDULED">Scheduled</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="CANCELLED">Cancelled</option>
+        </select>
+
+        <div class="error"
+             th:if="${#fields.hasErrors('status')}"
+             th:errors="*{status}">
+        </div>
+
+        <div class="buttons">
+            <button type="submit">Update Appointment</button>
+
+            <a class="cancel"
+               th:href="@{/doctor/appointments}">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

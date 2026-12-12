@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Appointments | HealthSync</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        .sidebar {
+            width: 245px;
+            height: 100vh;
+            background: #102a43;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .logo span {
+            color: #38bdf8;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #b8c7d9;
+            margin-bottom: 40px;
+        }
+
+        .menu a {
+            display: block;
+            color: #dbeafe;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .main {
+            margin-left: 245px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .topbar p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .book-btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .book-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .message {
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #eff6ff;
+            color: #334155;
+            text-align: left;
+            padding: 15px;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #e8edf3;
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: #fafcff;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .scheduled {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .cancel-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .cancel-btn:hover {
+            background: #b91c1c;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 15px;
+        }
+
+        .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #718096;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 20px;
+            }
+
+            .subtitle {
+                margin-bottom: 15px;
+            }
+
+            .menu {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .menu a {
+                margin-bottom: 0;
+                padding: 10px;
+                font-size: 13px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .topbar h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">Health<span>Sync</span></div>
+    <div class="subtitle">PATIENT PORTAL</div>
+
+    <nav class="menu">
+        <a th:href="@{/patient/dashboard}">Dashboard</a>
+        <a th:href="@{/patient/appointments}" class="active">
+            My Appointments
+        </a>
+        <a th:href="@{/patient/information}">My Information</a>
+        <a th:href="@{/patient/care-updates}">Care Updates</a>
+    </nav>
+
+    <form th:action="@{/logout}" method="post" style="margin-top: 25px;">
+
+        <input type="hidden"
+               th:if="${_csrf != null}"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <button type="submit"
+                style="width:100%;padding:12px;border:0;border-radius:8px;
+                       background:#dc2626;color:white;cursor:pointer;
+                       font-size:14px;font-weight:bold;">
+            Logout
+        </button>
+    </form>
+
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>My Appointments 📅</h1>
+
+            <p>
+                Welcome,
+                <strong th:text="${patient.fullName}">Patient</strong>.
+                Manage and view your appointments here.
+            </p>
+        </div>
+
+        <a th:href="@{/patient/appointments/book}" class="book-btn">
+            + Book New Appointment
+        </a>
+    </div>
+
+    <!-- Booking and cancellation messages -->
+
+    <div th:if="${successMessage}"
+         class="message success"
+         role="status"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="message error"
+         role="alert"
+         th:text="${errorMessage}">
+    </div>
+
+    <section class="card">
+
+        <h2>Appointment History</h2>
+
+        <p class="card-description">
+            View your scheduled, completed, and cancelled appointments.
+            You can cancel future scheduled appointments.
+        </p>
+
+        <div class="table-container"
+             th:if="${appointments != null and !#lists.isEmpty(appointments)}">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Appointment ID</th>
+                        <th>Date &amp; Time</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="appointment : ${appointments}">
+
+                        <td th:text="${appointment.id}">1</td>
+
+                        <td th:text="${appointment.appointmentDateTime != null
+                            ? #temporals.format(appointment.appointmentDateTime,
+                                'dd MMM yyyy, hh:mm a')
+                            : 'Not specified'}">
+                            25 Oct 2026, 10:30 AM
+                        </td>
+
+                        <td th:text="${appointment.reason}">
+                            General health checkup
+                        </td>
+
+                        <td>
+                            <span class="status"
+                                  th:classappend="${appointment.status == 'COMPLETED'
+                                      ? ' completed'
+                                      : (appointment.status == 'CANCELLED'
+                                          ? ' cancelled'
+                                          : ' scheduled')}"
+                                  th:text="${appointment.status}">
+                                SCHEDULED
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <!-- Only future scheduled appointments can be cancelled. -->
+
+                            <form th:if="${appointment.status == 'SCHEDULED'
+                                    and appointment.appointmentDateTime != null
+                                    and appointment.appointmentDateTime.isAfter(currentDateTime)}"
+                                  th:action="@{/patient/appointments/cancel/{id}
+                                      (id=${appointment.id})}"
+                                  method="post"
+                                  onsubmit="return confirm(
+                                      'Are you sure you want to cancel this appointment?');">
+
+                                <input type="hidden"
+                                       th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <button type="submit" class="cancel-btn">
+                                    Cancel
+                                </button>
+
+                            </form>
+
+                            <span th:if="${appointment.status == 'SCHEDULED'
+                                    and appointment.appointmentDateTime != null
+                                    and !appointment.appointmentDateTime.isAfter(currentDateTime)}">
+                                Not cancellable
+                            </span>
+
+                            <span th:if="${appointment.status != 'SCHEDULED'}">
+                                —
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="empty-state"
+             th:if="${appointments == null or #lists.isEmpty(appointments)}">
+
+            <div class="empty-icon">🗓️</div>
+
+            <h3>No Appointments Yet</h3>
+
+            <p>
+                You don't have any appointments recorded yet.
+                Book your first appointment to get started.
+            </p>
+
+            <a th:href="@{/patient/appointments/book}" class="book-btn">
+                + Book Your First Appointment
+            </a>
+
+        </div>
+
+    </section>
+
+    <div class="footer">
+        © 2026 HealthSync | Your Health, Our Priority
+    </div>
+
+</main>
+
+</body>
+</html>

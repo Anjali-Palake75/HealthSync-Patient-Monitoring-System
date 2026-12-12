@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthSync | Patient Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #087f8c;
+            --primary-dark: #066570;
+            --primary-light: #e5f7f7;
+            --background: #f4f8fb;
+            --text-dark: #183044;
+            --text-light: #748397;
+            --white: #ffffff;
+            --border: #e9eef3;
+        }
+
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background: var(--background);
+            color: var(--text-dark);
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            background: var(--white);
+            padding: 30px 20px;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 45px;
+            padding-left: 8px;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 13px;
+            background: var(--primary);
+            color: white;
+            font-size: 25px;
+        }
+
+        .menu-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #a0acb9;
+            letter-spacing: 1.5px;
+            margin: 0 0 16px 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 14px 15px;
+            margin-bottom: 8px;
+            text-decoration: none;
+            color: #728094;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.25s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 19px;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .help-card {
+            background: #f0f8fa;
+            padding: 17px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+
+        .help-card h4 {
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .help-card p {
+            color: var(--text-light);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .logout-link {
+            color: #e05a66;
+        }
+
+        .logout-link:hover {
+            background: #fff0f1;
+            color: #c63848;
+        }
+
+        /* MAIN CONTENT */
+
+        .main-content {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 35px 42px;
+            min-width: 0;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            gap: 20px;
+        }
+
+        .breadcrumb {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 9px;
+        }
+
+        .breadcrumb span {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+        }
+
+        .topbar p {
+            margin-top: 9px;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            max-width: 300px;
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            border-radius: 13px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 21px;
+        }
+
+        .profile h4 {
+            font-size: 12px;
+            margin-bottom: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .profile p {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        /* WELCOME BANNER */
+
+        .welcome-banner {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 25px;
+            padding: 34px 36px;
+            background: linear-gradient(115deg, #087f8c, #21a8ae);
+            color: white;
+            border-radius: 22px;
+            margin-bottom: 30px;
+            box-shadow: 0 12px 30px rgba(8, 127, 140, 0.15);
+        }
+
+        .welcome-banner::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 35px solid rgba(255, 255, 255, 0.09);
+            border-radius: 50%;
+            right: 90px;
+            top: -110px;
+        }
+
+        .welcome-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-label {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 8px 12px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+        }
+
+        .welcome-banner h2 {
+            font-size: 27px;
+            margin-bottom: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .welcome-banner p {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #e5ffff;
+            max-width: 520px;
+        }
+
+        .welcome-icon {
+            position: relative;
+            z-index: 1;
+            font-size: 78px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 25px;
+            flex-shrink: 0;
+        }
+
+        /* SECTION HEADINGS */
+
+        .section {
+            margin-bottom: 35px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 19px;
+            gap: 12px;
+        }
+
+        .section-heading h2 {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .section-heading p {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 6px;
+        }
+
+        /* SUMMARY CARDS */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 19px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 23px;
+            min-width: 0;
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(29, 55, 80, 0.07);
+        }
+
+        .summary-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .summary-icon {
+            width: 48px;
+            height: 48px;
+            flex-shrink: 0;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 23px;
+        }
+
+        .icon-blue {
+            background: #eaf2ff;
+        }
+
+        .icon-green {
+            background: #e5f8ef;
+        }
+
+        .icon-purple {
+            background: #f1ebff;
+        }
+
+        .summary-tag {
+            font-size: 10px;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+
+        .summary-card h3 {
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 0;
+            border-bottom: 1px solid #f0f3f6;
+            font-size: 12px;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+        }
+
+        .stat-value {
+            color: var(--text-dark);
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        /* NEXT APPOINTMENT */
+
+        .next-appointment {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 25px;
+            margin-bottom: 35px;
+        }
+
+        .appointment-details {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            margin-top: 18px;
+        }
+
+        .detail-item {
+            background: #f7fafc;
+            padding: 16px;
+            border-radius: 12px;
+            min-width: 0;
+        }
+
+        .detail-item span {
+            display: block;
+            font-size: 11px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .detail-item strong {
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .empty-state {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 12px;
+            color: var(--text-light);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        /* APPOINTMENT LIST */
+
+        .appointment-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .appointment-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 18px 20px;
+        }
+
+        .appointment-item h3 {
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .appointment-item p {
+            color: var(--text-light);
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .status {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: 20px;
+            padding: 7px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* QUICK ACCESS */
+
+        .quick-access-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 19px;
+        }
+
+        .access-card {
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            min-height: 220px;
+            transition: 0.25s;
+        }
+
+        .access-card:hover {
+            transform: translateY(-4px);
+            border-color: #b4e2e4;
+            box-shadow: 0 12px 28px rgba(29, 55, 80, 0.07);
+        }
+
+        .access-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 25px;
+            margin-bottom: 21px;
+        }
+
+        .access-card h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .access-card p {
+            color: var(--text-light);
+            font-size: 12px;
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .access-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: auto;
+        }
+
+        .access-link:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            padding: 35px 0 5px;
+            color: #9aa6b4;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 1100px) {
+            .main-content {
+                padding: 28px 25px;
+            }
+
+            .summary-grid,
+            .quick-access-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 760px) {
+            .sidebar {
+                width: 75px;
+                padding: 25px 10px;
+            }
+
+            .brand {
+                justify-content: center;
+                padding: 0;
+                margin-bottom: 35px;
+            }
+
+            .brand-name,
+            .menu-label,
+            .nav-text,
+            .help-card {
+                display: none;
+            }
+
+            .nav-link {
+                justify-content: center;
+                padding: 14px 5px;
+            }
+
+            .nav-icon {
+                font-size: 21px;
+            }
+
+            .main-content {
+                margin-left: 75px;
+                width: calc(100% - 75px);
+                padding: 25px 16px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+            }
+
+            .topbar h1 {
+                font-size: 22px;
+            }
+
+            .profile {
+                padding: 7px;
+            }
+
+            .profile-details {
+                display: none;
+            }
+
+            .welcome-banner {
+                padding: 25px;
+            }
+
+            .welcome-banner h2 {
+                font-size: 22px;
+            }
+
+            .welcome-icon {
+                display: none;
+            }
+
+            .summary-grid,
+            .quick-access-grid,
+            .appointment-details {
+                grid-template-columns: 1fr;
+            }
+
+            .appointment-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">✚</div>
+            <span class="brand-name">HealthSync</span>
+        </div>
+
+        <div class="menu-label">MAIN MENU</div>
+
+        <a th:href="@{/patient/dashboard}"
+           class="nav-link active">
+            <span class="nav-icon">⌂</span>
+            <span class="nav-text">Dashboard</span>
+        </a>
+
+        <a th:href="@{/patient/appointments}"
+           class="nav-link">
+            <span class="nav-icon">▦</span>
+            <span class="nav-text">My Appointments</span>
+        </a>
+
+        <a th:href="@{/patient/information}"
+           class="nav-link">
+            <span class="nav-icon">♙</span>
+            <span class="nav-text">My Information</span>
+        </a>
+
+        <a th:href="@{/patient/care-updates}"
+           class="nav-link">
+            <span class="nav-icon">♡</span>
+            <span class="nav-text">Care Updates</span>
+        </a>
+
+        <div class="sidebar-bottom">
+
+            <div class="help-card">
+                <h4>Stay Healthy!</h4>
+                <p>
+                    Keep track of your appointments and
+                    stay informed about your care.
+                </p>
+            </div>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit"
+                        class="nav-link logout-link"
+                        style="width: 100%; border: none; cursor: pointer;
+                               background: transparent; font-family: inherit;
+                               text-align: left;">
+                    <span class="nav-icon">⇥</span>
+                    <span class="nav-text">Logout</span>
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <div>
+                <div class="breadcrumb">
+                    HealthSync / <span>Patient Dashboard</span>
+                </div>
+
+                <h1>Patient Dashboard</h1>
+
+                <p>
+                    Your healthcare information at a glance.
+                </p>
+            </div>
+
+            <div class="profile">
+
+                <div class="avatar">♙</div>
+
+                <div class="profile-details">
+                    <h4 th:text="${patient.fullName}">
+                        Patient Name
+                    </h4>
+
+                    <p>Patient Account</p>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- WELCOME BANNER -->
+
+        <section class="welcome-banner">
+
+            <div class="welcome-text">
+
+                <span class="welcome-label">
+                    YOUR HEALTH, OUR PRIORITY
+                </span>
+
+                <h2>
+                    Welcome,
+                    <span th:text="${patient.fullName}">
+                        Patient
+                    </span>! 👋
+                </h2>
+
+                <p>
+                    Manage your healthcare journey in one place.
+                    Review your appointments, access your personal
+                    information, and follow your care progress.
+                </p>
+
+            </div>
+
+            <div class="welcome-icon">🩺</div>
+
+        </section>
+
+        <!-- NEXT APPOINTMENT -->
+
+        <section class="next-appointment">
+
+            <div class="section-heading">
+                <div>
+                    <h2>My Next Appointment</h2>
+                    <p>Your next upcoming appointment</p>
+                </div>
+            </div>
+
+            <div th:if="${nextAppointment != null}">
+
+                <div class="appointment-details">
+
+                    <div class="detail-item">
+                        <span>Date and time</span>
+
+                        <strong
+                            th:text="${#temporals.format(
+                                nextAppointment.appointmentDateTime,
+                                'dd MMM yyyy, hh:mm a')}">
+                            Appointment date
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <span>Appointment status</span>
+
+                        <strong
+                            th:text="${nextAppointment.status}">
+                            Scheduled
+                        </strong>
+                    </div>
+
+                </div>
+
+                <p style="margin-top: 20px;">
+                    <a th:href="@{/patient/appointments}"
+                       class="access-link">
+                        View appointment details →
+                    </a>
+                </p>
+
+            </div>
+
+            <div th:if="${nextAppointment == null}"
+                 class="empty-state">
+
+                <p>
+                    You do not have any upcoming appointments.
+                </p>
+
+                <p>
+                    Visit your appointments page to review your
+                    appointment information.
+                </p>
+
+                <a th:href="@{/patient/appointments}"
+                   class="access-link">
+                    View my appointments →
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- HEALTHCARE OVERVIEW -->
+
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Your Healthcare Overview</h2>
+                    <p>
+                        Statistics based on your existing records
+                    </p>
+                </div>
+            </div>
+
+            <div class="summary-grid">
+
+                <!-- APPOINTMENT SUMMARY -->
+
+                <div class="summary-card">
+
+                    <div class="summary-top">
+                        <div class="summary-icon icon-blue">📅</div>
+                        <span class="summary-tag">Appointments</span>
+                    </div>
+
+                    <h3>My Appointments</h3>
+
+                    <div class="stat-row">
+                        <span class="stat-label">Total appointments</span>
+
+                        <strong class="stat-value"
+                                th:text="${appointmentCount}">
+                            0
+                        </strong>
+                    </div>
+
+                    <div class="stat-row">
+                        <span class="stat-label">Upcoming</span>
+
+                        <strong class="stat-value"
+                                th:text="${upcomingAppointmentCount}">
+                            0
+                        </strong>
+                    </div>
+
+                    <div class="stat-row">
+                        <span class="stat-label">Completed</span>
+
+                        <strong class="stat-value"
+                                th:text="${completedAppointmentCount}">
+                            0
+                        </strong>
+                    </div>
+
+                    <a th:href="@{/patient/appointments}"
+                       class="access-link"
+                       style="display: inline-block; margin-top: 18px;">
+                        View appointments →
+                    </a>
+
+                </div>
+
+                <!-- PERSONAL INFORMATION -->
+
+                <div class="summary-card">
+
+                    <div class="summary-top">
+                        <div class="summary-icon icon-green">♡</div>
+                        <span class="summary-tag">Health</span>
+                    </div>
+
+                    <h3>My Health Information</h3>
+
+                    <p style="font-size: 12px; line-height: 1.8;
+                              color: var(--text-light);">
+                        Review your personal details and
+                        the medical information available
+                        in your patient record.
+                    </p>
+
+                    <a th:href="@{/patient/information}"
+                       class="access-link"
+                       style="display: inline-block; margin-top: 18px;">
+                        View my information →
+                    </a>
+
+                </div>
+
+                <!-- CARE TASK SUMMARY -->
+
+                <div class="summary-card">
+
+                    <div class="summary-top">
+                        <div class="summary-icon icon-purple">✚</div>
+                        <span class="summary-tag">Care Progress</span>
+                    </div>
+
+                    <h3>My Care Tasks</h3>
+
+                    <div class="stat-row">
+                        <span class="stat-label">Total care tasks</span>
+
+                        <strong class="stat-value"
+                                th:text="${careTaskCount}">
+                            0
+                        </strong>
+                    </div>
+
+                    <div class="stat-row">
+                        <span class="stat-label">Pending</span>
+
+                        <strong class="stat-value"
+                                th:text="${pendingCareTaskCount}">
+                            0
+                        </strong>
+                    </div>
+
+                    <div class="stat-row">
+                        <span class="stat-label">Completed</span>
+
+                        <strong class="stat-value"
+                                th:text="${completedCareTaskCount}">
+                            0
+                        </strong>
+                    </div>
+
+                    <a th:href="@{/patient/care-updates}"
+                       class="access-link"
+                       style="display: inline-block; margin-top: 18px;">
+                        View care updates →
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- UPCOMING APPOINTMENTS -->
+
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Upcoming Appointments</h2>
+                    <p>
+                        Your scheduled future appointments
+                    </p>
+                </div>
+
+                <a th:href="@{/patient/appointments}"
+                   class="access-link">
+                    View all →
+                </a>
+            </div>
+
+            <div th:if="${!upcomingAppointments.isEmpty()}"
+                 class="appointment-list">
+
+                <div class="appointment-item"
+                     th:each="appointment, iterStat : ${upcomingAppointments}"
+                     th:if="${iterStat.index < 3}">
+
+                    <div>
+                        <h3>
+                            Appointment
+                        </h3>
+
+                        <p>
+                            <strong>Date:</strong>
+
+                            <span
+                                th:text="${#temporals.format(
+                                    appointment.appointmentDateTime,
+                                    'dd MMM yyyy')}">
+                                Appointment date
+                            </span>
+                        </p>
+
+                        <p>
+                            <strong>Time:</strong>
+
+                            <span
+                                th:text="${#temporals.format(
+                                    appointment.appointmentDateTime,
+                                    'hh:mm a')}">
+                                Appointment time
+                            </span>
+                        </p>
+                    </div>
+
+                    <span class="status"
+                          th:text="${appointment.status}">
+                        Scheduled
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div th:if="${upcomingAppointments.isEmpty()}"
+                 class="empty-state">
+
+                You have no upcoming appointments to display.
+
+            </div>
+
+        </section>
+
+        <!-- QUICK ACCESS -->
+
+        <section class="section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Quick Access</h2>
+                    <p>Go directly to a patient portal page</p>
+                </div>
+            </div>
+
+            <div class="quick-access-grid">
+
+                <div class="access-card">
+
+                    <div class="access-icon icon-blue">📅</div>
+
+                    <h3>View Appointments</h3>
+
+                    <p>
+                        Check appointment dates and review
+                        your appointment status.
+                    </p>
+
+                    <a th:href="@{/patient/appointments}"
+                       class="access-link">
+                        View appointments →
+                    </a>
+
+                </div>
+
+                <div class="access-card">
+
+                    <div class="access-icon icon-green">👤</div>
+
+                    <h3>Patient Information</h3>
+
+                    <p>
+                        Review your personal details and
+                        available medical information.
+                    </p>
+
+                    <a th:href="@{/patient/information}"
+                       class="access-link">
+                        View information →
+                    </a>
+
+                </div>
+
+                <div class="access-card">
+
+                    <div class="access-icon icon-purple">♡</div>
+
+                    <h3>Care Updates</h3>
+
+                    <p>
+                        Follow the progress of your care
+                        tasks and their current status.
+                    </p>
+
+                    <a th:href="@{/patient/care-updates}"
+                       class="access-link">
+                        View care updates →
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+
+        <footer>
+            <strong>HealthSync</strong> © 2026<br>
+            Real-Time Patient Management System
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

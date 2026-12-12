@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Care Tasks - HealthSync</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #243047;
+        }
+
+        header {
+            background: #1769aa;
+            color: white;
+            padding: 22px 5%;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #1769aa;
+            color: white;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .secondary {
+            background: #64748b;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #0000000d;
+        }
+
+        .card p {
+            color: #64748b;
+            margin: 0 0 10px;
+        }
+
+        .card h2 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px #0000000d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf0;
+            vertical-align: top;
+        }
+
+        th {
+            background: #edf4fb;
+        }
+
+        select {
+            padding: 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            margin-bottom: 7px;
+            min-width: 130px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fff1c2;
+            color: #825b00;
+        }
+
+        .in-progress {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .completed {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            padding: 25px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            th, td {
+                padding: 9px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>HealthSync</h1>
+    <p>Nurse Dashboard / My Care Tasks</p>
+</header>
+
+<main>
+
+    <div class="topbar">
+        <div>
+            <h2>
+                Welcome,
+                <span th:text="${nurse.fullName}">Nurse</span>!
+            </h2>
+
+            <p>View your assigned patient-care tasks and update progress.</p>
+        </div>
+
+        <a class="button secondary" th:href="@{/nurse/dashboard}">
+            Nurse Dashboard
+        </a>
+    </div>
+
+    <div th:if="${successMessage}"
+         class="message success"
+         th:text="${successMessage}">
+        Task status updated.
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="message error"
+         th:text="${errorMessage}">
+        An error occurred.
+    </div>
+
+    <section class="cards">
+
+        <div class="card">
+            <p>Pending Tasks</p>
+            <h2 th:text="${pendingTasks}">0</h2>
+        </div>
+
+        <div class="card">
+            <p>In Progress</p>
+            <h2 th:text="${inProgressTasks}">0</h2>
+        </div>
+
+        <div class="card">
+            <p>Completed Tasks</p>
+            <h2 th:text="${completedTasks}">0</h2>
+        </div>
+
+    </section>
+
+    <section class="table-container">
+
+        <h3>My Assigned Tasks</h3>
+
+        <div th:if="${#lists.isEmpty(tasks)}" class="empty">
+            <p>You have no assigned care tasks at the moment.</p>
+            <p>Your tasks will appear here when a doctor assigns them.</p>
+        </div>
+
+        <table th:unless="${#lists.isEmpty(tasks)}">
+
+            <thead>
+                <tr>
+                    <th>Task ID</th>
+                    <th>Patient</th>
+                    <th>Task Description</th>
+                    <th>Due Date</th>
+                    <th>Current Status</th>
+                    <th>Update Progress</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="task : ${tasks}">
+
+                    <td th:text="${task.id}">1</td>
+
+                    <td>
+                        <strong th:text="${task.patient.fullName}">
+                            Patient Name
+                        </strong>
+
+                        <br>
+
+                        <small>
+                            Patient ID:
+                            <span th:text="${task.patient.id}">1</span>
+                        </small>
+                    </td>
+
+                    <td th:text="${task.description}">
+                        Record temperature
+                    </td>
+
+                    <td th:text="${task.dueDate}">
+                        2026-10-20
+                    </td>
+
+                    <td>
+                        <span class="status"
+                              th:classappend="${task.status == 'PENDING' ? ' pending' : (task.status == 'IN_PROGRESS' ? ' in-progress' : ' completed')}"
+                              th:text="${task.status.replace('_', ' ')}">
+                            PENDING
+                        </span>
+                    </td>
+
+                    <td>
+                        <form th:action="@{/nurse/tasks/{id}/status(id=${task.id})}"
+                              method="post">
+
+                            <select name="status" required>
+
+                                <option value="PENDING"
+                                        th:selected="${task.status == 'PENDING'}">
+                                    Pending
+                                </option>
+
+                                <option value="IN_PROGRESS"
+                                        th:selected="${task.status == 'IN_PROGRESS'}">
+                                    In Progress
+                                </option>
+
+                                <option value="COMPLETED"
+                                        th:selected="${task.status == 'COMPLETED'}">
+                                    Completed
+                                </option>
+
+                            </select>
+
+                            <br>
+
+                            <button type="submit" class="button">
+                                Update Status
+                            </button>
+
+                        </form>
+                    </td>
+
+                </tr>
+            </tbody>
+
+        </table>
+
+    </section>
+
+    <br>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="button secondary">
+            Logout
+        </button>
+    </form>
+
+</main>
+
+</body>
+</html>

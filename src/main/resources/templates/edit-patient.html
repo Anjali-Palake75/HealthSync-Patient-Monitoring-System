@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Patient | HealthSync</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #1769aa;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        header h1 {
+            font-size: 26px;
+        }
+
+        header p {
+            font-size: 13px;
+            margin-top: 5px;
+            color: #e0f2fe;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .primary-button {
+            background: #1769aa;
+            color: white;
+        }
+
+        .primary-button:hover {
+            background: #12558b;
+        }
+
+        .secondary-button {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        main {
+            max-width: 750px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        h2 {
+            color: #1769aa;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #64748b;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 2px solid #93c5fd;
+            border-color: #1769aa;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .field-error {
+            display: block;
+            color: #b91c1c;
+            margin-top: 6px;
+            font-size: 13px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 500px) {
+            .form-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <h1>HealthSync</h1>
+            <p>Real-Time Patient Management System</p>
+        </div>
+
+        <a th:href="@{/doctor/patients}"
+           class="button secondary-button">
+            Back to Patients
+        </a>
+    </header>
+
+    <main>
+
+        <div class="form-card">
+
+            <h2>Edit Patient Details</h2>
+
+            <p class="description">
+                Update the patient's information and save your changes.
+            </p>
+
+            <form th:action="@{/doctor/patients/edit/{id}(id=${patientId})}"
+                  th:object="${patientForm}"
+                  method="post">
+
+                <div class="form-group">
+
+                    <label for="fullName">Full Name *</label>
+
+                    <input type="text"
+                           id="fullName"
+                           th:field="*{fullName}"
+                           maxlength="100"
+                           required>
+
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('fullName')}"
+                          th:errors="*{fullName}">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="age">Age *</label>
+
+                    <input type="number"
+                           id="age"
+                           th:field="*{age}"
+                           min="0"
+                           max="130"
+                           required>
+
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('age')}"
+                          th:errors="*{age}">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="gender">Gender *</label>
+
+                    <select id="gender"
+                            th:field="*{gender}"
+                            required>
+
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+
+                    </select>
+
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('gender')}"
+                          th:errors="*{gender}">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="contactNumber">Contact Number *</label>
+
+                    <input type="tel"
+                           id="contactNumber"
+                           th:field="*{contactNumber}"
+                           inputmode="numeric"
+                           pattern="[0-9]{10}"
+                           maxlength="10"
+                           required>
+
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('contactNumber')}"
+                          th:errors="*{contactNumber}">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="medicalInformation">
+                        Medical Information
+                    </label>
+
+                    <textarea id="medicalInformation"
+                              th:field="*{medicalInformation}"
+                              maxlength="1000"
+                              placeholder="Enter relevant medical information">
+                    </textarea>
+
+                    <span class="field-error"
+                          th:if="${#fields.hasErrors('medicalInformation')}"
+                          th:errors="*{medicalInformation}">
+                    </span>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit"
+                            class="button primary-button">
+                        Update Patient
+                    </button>
+
+                    <a th:href="@{/doctor/patients}"
+                       class="button secondary-button">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <footer>
+        &copy; 2026 HealthSync. Real-Time Patient Management System.
+    </footer>
+
+</body>
+</html>

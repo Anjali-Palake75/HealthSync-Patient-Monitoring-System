@@ -1,0 +1,5 @@
+package com.healthsync.healthsync;
+
+public class NotificationController {
+
+}

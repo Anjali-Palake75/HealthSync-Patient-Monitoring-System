@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Information | HealthSync</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f7fb;
+            margin: 0;
+            padding: 35px;
+            color: #183044;
+        }
+
+        .container { max-width: 850px; margin: auto; }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 22px;
+            box-shadow: 0 5px 20px #18304410;
+        }
+
+        h1 { color: #087f8c; }
+
+        .detail {
+            padding: 16px 0;
+            border-bottom: 1px solid #e5edf2;
+        }
+
+        .label {
+            color: #748397;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .value { font-weight: bold; }
+
+        .button {
+            display: inline-block;
+            background: #087f8c;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="card">
+        <h1>👤 My Information</h1>
+
+        <p>Your personal and medical information.</p>
+
+        <a th:href="@{/patient/dashboard}" class="button">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card">
+
+        <div class="detail">
+            <span class="label">Full Name</span>
+            <span class="value" th:text="${patient.fullName}"></span>
+        </div>
+
+        <div class="detail">
+            <span class="label">Patient ID</span>
+            <span class="value" th:text="${patient.id}"></span>
+        </div>
+
+        <div class="detail">
+            <span class="label">Age</span>
+            <span class="value" th:text="${patient.age}"></span>
+        </div>
+
+        <div class="detail">
+            <span class="label">Gender</span>
+            <span class="value" th:text="${patient.gender}"></span>
+        </div>
+
+        <div class="detail">
+            <span class="label">Contact Number</span>
+            <span class="value" th:text="${patient.contactNumber}"></span>
+        </div>
+
+        <div class="detail">
+            <span class="label">Medical Information</span>
+            <span class="value"
+                  th:text="${patient.medicalInformation}"></span>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

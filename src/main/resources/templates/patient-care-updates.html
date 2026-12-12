@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Care Updates | HealthSync</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f7fb;
+            margin: 0;
+            padding: 35px;
+            color: #183044;
+        }
+
+        .container { max-width: 950px; margin: auto; }
+
+        .header, .task {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px #18304410;
+        }
+
+        h1 { color: #087f8c; }
+
+        .button {
+            display: inline-block;
+            background: #087f8c;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            background: #e5f7f7;
+            color: #087f8c;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .description {
+            color: #64748b;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>♡ Care Updates</h1>
+
+        <p>
+            Care information for
+            <strong th:text="${patient.fullName}">Patient</strong>
+        </p>
+
+        <a th:href="@{/patient/dashboard}" class="button">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(tasks)}" class="empty">
+        <h3>No care updates available</h3>
+        <p>Your care updates will appear here when tasks are assigned.</p>
+    </div>
+
+    <div th:each="task : ${tasks}" class="task">
+
+        <h3 th:text="${task.description}">Care task</h3>
+
+        <p class="description">
+            Assigned nurse:
+            <strong th:text="${task.assignedNurse.fullName}"></strong>
+        </p>
+
+        <p>
+            Due date:
+            <strong th:text="${task.dueDate}"></strong>
+        </p>
+
+        <p>
+            Current status:
+            <span class="status"
+                  th:text="${task.status.replace('_', ' ')}">
+            </span>
+        </p>
+
+    </div>
+
+</div>
+</body>
+</html>

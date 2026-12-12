@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard | HealthSync</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #1769aa;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        header h1 { font-size: 26px; }
+
+        header p {
+            font-size: 13px;
+            margin-top: 5px;
+            color: #e0f2fe;
+        }
+
+        .logout-button {
+            background: white;
+            color: #1769aa;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout-button:hover { background: #e0f2fe; }
+
+        main {
+            max-width: 1400px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+
+        .welcome-section h2 {
+            color: #1769aa;
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .welcome-section p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .stats-heading,
+        .section-heading {
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px 18px;
+            border-radius: 12px;
+            border-top: 4px solid #1769aa;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover { transform: translateY(-4px); }
+
+        .stat-icon {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: normal;
+            margin-bottom: 12px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #1769aa;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .feature-link {
+            display: block;
+            color: inherit;
+            text-decoration: none;
+            border-radius: 12px;
+            height: 100%;
+        }
+
+        .feature-link:focus-visible {
+            outline: 3px solid #1769aa;
+            outline-offset: 4px;
+        }
+
+        .feature-card {
+            height: 100%;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border-top: 4px solid #1769aa;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease;
+        }
+
+        .feature-card:hover { transform: translateY(-4px); }
+
+        .feature-card .icon {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+            color: #1e293b;
+        }
+
+        .feature-card p {
+            color: #64748b;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 9px 14px;
+            background: #1769aa;
+            color: white;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .active-status {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .completed-status {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 35px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .section-description {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .table-container { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            min-width: 850px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 13px 12px;
+            border-bottom: 1px solid #e5eaf0;
+            font-size: 14px;
+        }
+
+        th {
+            background: #eaf2fb;
+            color: #174d7b;
+        }
+
+        .appointment-status {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .scheduled {
+            background: #e0edff;
+            color: #1556a0;
+        }
+
+        .completed {
+            background: #d8f3e3;
+            color: #17643a;
+        }
+
+        .cancelled {
+            background: #ffe0e0;
+            color: #9c2222;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .action-buttons form { margin: 0; }
+
+        .action-btn {
+            border: none;
+            border-radius: 5px;
+            padding: 8px 10px;
+            cursor: pointer;
+            color: white;
+            font-size: 12px;
+        }
+
+        .complete-btn { background: #138754; }
+        .cancel-btn { background: #dc2626; }
+
+        .empty {
+            text-align: center;
+            padding: 30px 15px;
+            color: #64748b;
+        }
+
+        .care-heading { margin-top: 35px; }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 950px) {
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 500px) {
+            header h1 { font-size: 22px; }
+            .welcome-section { padding: 22px; }
+            .welcome-section h2 { font-size: 23px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .section { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>HealthSync</h1>
+        <p>Real-Time Patient Management System</p>
+    </div>
+
+    <form th:action="@{/logout}" method="post">
+        <input type="hidden"
+               th:if="${_csrf != null}"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+        <button type="submit" class="logout-button">Logout</button>
+    </form>
+</header>
+
+<main>
+
+    <section class="welcome-section">
+        <h2>Welcome, Doctor!</h2>
+        <p>
+            Manage patients, appointments, and nursing care tasks
+            from your HealthSync dashboard.
+        </p>
+    </section>
+
+    <h2 class="stats-heading">Dashboard Overview</h2>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👨‍⚕️</div>
+            <h3>Total Patients</h3>
+            <p class="stat-number" th:text="${totalPatients}">0</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📅</div>
+            <h3>Total Appointments</h3>
+            <p class="stat-number" th:text="${totalAppointments}">0</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <h3>Scheduled Appointments</h3>
+            <p class="stat-number" th:text="${scheduledAppointments}">0</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <h3>Completed Appointments</h3>
+            <p class="stat-number" th:text="${completedAppointments}">0</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">❌</div>
+            <h3>Cancelled Appointments</h3>
+            <p class="stat-number" th:text="${cancelledAppointments}">0</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-heading">Appointment Overview</h2>
+
+        <p class="section-description">
+            Appointments booked by patients and appointments scheduled
+            by the doctor appear here, ordered by date and time.
+        </p>
+
+        <div class="table-container"
+             th:if="${appointments != null and !#lists.isEmpty(appointments)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Date &amp; Time</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="appointment : ${appointments}">
+                    <td th:text="${appointment.id}">1</td>
+                    <td th:text="${appointment.patient.fullName}">Patient Name</td>
+                    <td th:text="${appointment.appointmentDateTime != null
+                        ? #temporals.format(appointment.appointmentDateTime,
+                            'dd MMM yyyy, hh:mm a')
+                        : 'Not specified'}">25 Oct 2026, 10:30 AM</td>
+                    <td th:text="${appointment.reason}">General health checkup</td>
+                    <td>
+                        <span class="appointment-status"
+                              th:classappend="${appointment.status == 'COMPLETED'
+                                  ? ' completed'
+                                  : (appointment.status == 'CANCELLED'
+                                      ? ' cancelled'
+                                      : ' scheduled')}"
+                              th:text="${appointment.status}">SCHEDULED</span>
+                    </td>
+                    <td>
+                        <div class="action-buttons"
+                             th:if="${appointment.status == 'SCHEDULED'}">
+                            <form th:action="@{/doctor/appointments/status/{id}(id=${appointment.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Mark this appointment as completed?');">
+                                <input type="hidden" name="status" value="COMPLETED">
+                                <input type="hidden"
+                                       th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+                                <button type="submit" class="action-btn complete-btn">Complete</button>
+                            </form>
+
+                            <form th:action="@{/doctor/appointments/status/{id}(id=${appointment.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Cancel this appointment?');">
+                                <input type="hidden" name="status" value="CANCELLED">
+                                <input type="hidden"
+                                       th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+                                <button type="submit" class="action-btn cancel-btn">Cancel</button>
+                            </form>
+                        </div>
+                        <span th:if="${appointment.status != 'SCHEDULED'}">No actions</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="empty"
+             th:if="${appointments == null or #lists.isEmpty(appointments)}">
+            <h3>No appointments yet</h3>
+            <p>
+                Patient bookings will appear here when an appointment
+                is booked or scheduled.
+            </p>
+        </div>
+
+        <p style="margin-top: 20px;">
+            <a th:href="@{/doctor/appointments}"
+               style="color: #1769aa; font-weight: bold;">
+                View and manage all appointments →
+            </a>
+        </p>
+    </section>
+
+    <h2 class="stats-heading">Nursing Care Progress</h2>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <h3>Total Care Tasks</h3>
+            <p id="totalTasks" class="stat-number" th:text="${totalTasks}">0</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <h3>Pending Tasks</h3>
+            <p id="pendingTasks" class="stat-number" th:text="${pendingTasks}">0</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🔄</div>
+            <h3>In-Progress Tasks</h3>
+            <p id="inProgressTasks" class="stat-number" th:text="${inProgressTasks}">0</p>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <h3>Completed Tasks</h3>
+            <p id="completedTasks" class="stat-number" th:text="${completedTasks}">0</p>
+        </div>
+    </section>
+
+    <h2 class="section-heading">Doctor Dashboard</h2>
+
+    <section class="feature-grid">
+        <a class="feature-link" th:href="@{/doctor/patients}">
+            <div class="feature-card">
+                <div class="icon">👨‍⚕️</div>
+                <h3>View Patients</h3>
+                <p>
+                    View patient information and access care records.
+                    Add new patients, update details, or delete records.
+                </p>
+                <span class="status active-status">View Records</span>
+            </div>
+        </a>
+
+        <a class="feature-link" th:href="@{/doctor/appointments}">
+            <div class="feature-card">
+                <div class="icon">📅</div>
+                <h3>Manage Appointments</h3>
+                <p>
+                    Schedule appointments, review patient bookings,
+                    and update appointment status.
+                </p>
+                <span class="status active-status">View Appointments</span>
+            </div>
+        </a>
+    </section>
+
+    <h2 class="section-heading care-heading">Nursing Care Management</h2>
+
+    <section class="feature-grid">
+        <a class="feature-link" th:href="@{/doctor/tasks/new}">
+            <div class="feature-card">
+                <div class="icon">👩‍⚕️</div>
+                <h3>Assign Tasks to Nurses</h3>
+                <p>
+                    Select a patient and nurse, describe the required
+                    care activity, and assign a due date.
+                </p>
+                <span class="status">+ Assign New Task</span>
+            </div>
+        </a>
+
+        <a class="feature-link" th:href="@{/doctor/tasks}">
+            <div class="feature-card">
+                <div class="icon">❤️</div>
+                <h3>Track Patient Care</h3>
+                <p>
+                    View assigned care tasks, identify pending activities,
+                    and check which tasks nurses have completed.
+                </p>
+                <span class="status completed-status">View Care Progress</span>
+            </div>
+        </a>
+    </section>
+
+</main>
+
+<footer>
+    &copy; 2026 HealthSync. Real-Time Patient Management System.
+</footer>
+
+<script th:inline="javascript">
+(function () {
+    const taskStatsUrl = /*[[@{/doctor/dashboard/task-stats}]]*/ '/doctor/dashboard/task-stats';
+
+    async function refreshCareTaskCounts() {
+        try {
+            const response = await fetch(taskStatsUrl + '?_=' + Date.now(), {
+                method: 'GET',
+                headers: { 'Accept': 'application/json' },
+                cache: 'no-store',
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) {
+                throw new Error('HTTP error: ' + response.status);
+            }
+
+            const stats = await response.json();
+            const total = document.getElementById('totalTasks');
+            const pending = document.getElementById('pendingTasks');
+            const inProgress = document.getElementById('inProgressTasks');
+            const completed = document.getElementById('completedTasks');
+
+            if (!total || !pending || !inProgress || !completed) {
+                throw new Error('One or more task count elements were not found.');
+            }
+
+            total.textContent = stats.totalTasks;
+            pending.textContent = stats.pendingTasks;
+            inProgress.textContent = stats.inProgressTasks;
+            completed.textContent = stats.completedTasks;
+
+            console.log('Nursing task counts updated:', stats);
+        } catch (error) {
+            console.error('Unable to update nursing task counts:', error);
+        }
+    }
+
+    // Load current values immediately and poll every five seconds.
+    refreshCareTaskCounts();
+    window.setInterval(refreshCareTaskCounts, 5000);
+})();
+</script>
+
+</body>
+</html>

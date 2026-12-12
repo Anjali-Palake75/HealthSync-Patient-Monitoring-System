@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <title>Nurse Dashboard - HealthSync</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #243047;
+        }
+
+        header {
+            background: #1769aa;
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000012;
+            margin-bottom: 22px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #1769aa;
+            color: white;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .button:hover {
+            background: #105487;
+        }
+
+        .secondary {
+            background: #64748b;
+        }
+
+        .notification-button {
+            background: white;
+            color: #1769aa;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .badge {
+            display: inline-block;
+            min-width: 23px;
+            padding: 4px 7px;
+            border-radius: 20px;
+            background: #dc2626;
+            color: white;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .notification-item {
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .notification-item.unread {
+            background: #eff6ff;
+            border-left: 4px solid #1769aa;
+        }
+
+        .notification-message {
+            margin-top: 0;
+            line-height: 1.5;
+        }
+
+        .notification-time {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .notification-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .small-button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #1769aa;
+            color: white;
+        }
+
+        .empty {
+            color: #64748b;
+            padding: 12px 0;
+        }
+
+        .connection-status {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        li {
+            margin: 12px 0;
+        }
+
+        @media (max-width: 600px) {
+            .panel {
+                padding: 20px;
+            }
+
+            header h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>HealthSync - Nurse Dashboard</h1>
+
+    <button type="button"
+            class="notification-button"
+            onclick="document.getElementById('notifications-panel').scrollIntoView({behavior:'smooth'})">
+        🔔 Notifications
+        <span id="unread-count" class="badge">0</span>
+    </button>
+</header>
+
+<main>
+
+    <section class="panel">
+        <h2>Welcome, Nurse!</h2>
+
+        <p>View and manage your assigned patient-care tasks.</p>
+
+        <a class="button" th:href="@{/nurse/tasks}">
+            View My Assigned Tasks
+        </a>
+    </section>
+
+    <section class="panel" id="notifications-panel">
+
+        <h2>My Notifications</h2>
+
+        <p>
+            Notifications about tasks assigned to you will appear here.
+        </p>
+
+        <p id="connection-status" class="connection-status">
+            Connecting to real-time notifications...
+        </p>
+
+        <div id="notification-list" aria-live="polite">
+            <p class="empty">Loading notifications...</p>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h3>Nurse Activities</h3>
+
+        <ul>
+            <li>View tasks assigned by doctors.</li>
+            <li>Update task progress.</li>
+            <li>Record patient observations as part of assigned care.</li>
+            <li>Mark tasks as completed when the work is finished.</li>
+        </ul>
+
+        <p>
+            <strong>Note:</strong>
+            Patient observation recording is not implemented by this
+            task-management feature yet.
+        </p>
+
+    </section>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="button secondary">
+            Logout
+        </button>
+    </form>
+
+</main>
+
+<script>
+    const notificationList =
+        document.getElementById("notification-list");
+
+    const unreadCount =
+        document.getElementById("unread-count");
+
+    const connectionStatus =
+        document.getElementById("connection-status");
+
+    const csrfToken =
+        document.querySelector('meta[name="_csrf"]').content;
+
+    const csrfHeader =
+        document.querySelector('meta[name="_csrf_header"]').content;
+
+    const notifications = new Map();
+
+    function updateUnreadCount() {
+        let count = 0;
+
+        notifications.forEach(notification => {
+            if (!notification.read) {
+                count++;
+            }
+        });
+
+        unreadCount.textContent = count;
+    }
+
+    function renderNotifications() {
+        notificationList.replaceChildren();
+
+        if (notifications.size === 0) {
+            const empty = document.createElement("p");
+            empty.className = "empty";
+            empty.textContent = "You have no notifications yet.";
+            notificationList.appendChild(empty);
+            updateUnreadCount();
+            return;
+        }
+
+        const items = Array.from(notifications.values())
+            .sort((a, b) => {
+                return b.id - a.id;
+            });
+
+        items.forEach(notification => {
+            const item = document.createElement("article");
+
+            item.className = notification.read
+                ? "notification-item"
+                : "notification-item unread";
+
+            const message = document.createElement("p");
+            message.className = "notification-message";
+            message.textContent = notification.message;
+
+            const time = document.createElement("p");
+            time.className = "notification-time";
+            time.textContent = notification.createdAt
+                ? "Created: " + notification.createdAt
+                : "";
+
+            item.appendChild(message);
+            item.appendChild(time);
+
+            const actions = document.createElement("div");
+            actions.className = "notification-actions";
+
+            const openLink = document.createElement("a");
+            openLink.className = "button";
+            openLink.href = notification.targetUrl || "/nurse/tasks";
+            openLink.textContent = "View Tasks";
+
+            actions.appendChild(openLink);
+
+            if (!notification.read) {
+                const readButton = document.createElement("button");
+                readButton.type = "button";
+                readButton.className = "small-button";
+                readButton.textContent = "Mark as Read";
+
+                readButton.addEventListener("click", () => {
+                    markAsRead(notification.id);
+                });
+
+                actions.appendChild(readButton);
+            } else {
+                const readLabel = document.createElement("span");
+                readLabel.className = "notification-time";
+                readLabel.textContent = "Read";
+                actions.appendChild(readLabel);
+            }
+
+            item.appendChild(actions);
+            notificationList.appendChild(item);
+        });
+
+        updateUnreadCount();
+    }
+
+    async function loadNotifications() {
+        try {
+            const response = await fetch(
+                "/nurse/notifications/recent",
+                { headers: { "Accept": "application/json" } }
+            );
+
+            if (!response.ok) {
+                throw new Error("Could not load notifications.");
+            }
+
+            const data = await response.json();
+
+            data.forEach(notification => {
+                notifications.set(notification.id, notification);
+            });
+
+            renderNotifications();
+        } catch (error) {
+            notificationList.textContent =
+                "Could not load notifications. Please reload the page.";
+        }
+    }
+
+    async function refreshUnreadCount() {
+        try {
+            const response = await fetch(
+                "/nurse/notifications/unread-count",
+                { headers: { "Accept": "application/json" } }
+            );
+
+            if (!response.ok) {
+                return;
+            }
+
+            const data = await response.json();
+            unreadCount.textContent = data.count;
+        } catch (error) {
+            console.error("Could not refresh unread count.", error);
+        }
+    }
+
+    async function markAsRead(id) {
+        try {
+            const response = await fetch(
+                "/nurse/notifications/" + encodeURIComponent(id) + "/read",
+                {
+                    method: "POST",
+                    headers: {
+                        [csrfHeader]: csrfToken,
+                        "Accept": "application/json"
+                    }
+                }
+            );
+
+            if (response.status === 404) {
+                alert("Notification not found.");
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Could not mark notification as read.");
+            }
+
+            const notification = notifications.get(id);
+
+            if (notification) {
+                notification.read = true;
+                notifications.set(id, notification);
+            }
+
+            renderNotifications();
+            await refreshUnreadCount();
+
+        } catch (error) {
+            alert("Could not update the notification. Please try again.");
+        }
+    }
+
+    function connectToRealTimeNotifications() {
+        const eventSource = new EventSource(
+            "/nurse/notifications/stream"
+        );
+
+        eventSource.addEventListener("connected", () => {
+            connectionStatus.textContent =
+                "Real-time notifications connected.";
+        });
+
+        eventSource.addEventListener("notification", event => {
+            try {
+                const notification = JSON.parse(event.data);
+
+                notifications.set(notification.id, notification);
+
+                renderNotifications();
+
+                connectionStatus.textContent =
+                    "You have received a new notification.";
+
+            } catch (error) {
+                console.error(
+                    "Could not process notification event.",
+                    error
+                );
+            }
+        });
+
+        eventSource.onerror = () => {
+            connectionStatus.textContent =
+                "Reconnecting to real-time notifications...";
+        };
+    }
+
+    loadNotifications();
+    refreshUnreadCount();
+    connectToRealTimeNotifications();
+
+    // Periodic refresh keeps the badge accurate if an event is missed.
+    setInterval(refreshUnreadCount, 30000);
+</script>
+
+</body>
+</html>

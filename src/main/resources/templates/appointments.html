@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Appointment Management | HealthSync</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f6fc;
+            color: #263449;
+        }
+
+        header {
+            background: #1769aa;
+            color: white;
+            padding: 20px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            background: #12558b;
+            padding: 10px 15px;
+            border-radius: 6px;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1400px;
+            margin: 30px auto;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .add-btn {
+            background: #138754;
+            color: white;
+            text-decoration: none;
+            padding: 12px 18px;
+            border-radius: 6px;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .success {
+            background: #d8f3e3;
+            color: #17643a;
+        }
+
+        .error {
+            background: #ffe0e0;
+            color: #9c2222;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 18px;
+            overflow-x: auto;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px 12px;
+            border-bottom: 1px solid #e5eaf0;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #eaf2fb;
+            color: #174d7b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .scheduled {
+            background: #e0edff;
+            color: #1556a0;
+        }
+
+        .completed {
+            background: #d8f3e3;
+            color: #17643a;
+        }
+
+        .cancelled {
+            background: #ffe0e0;
+            color: #9c2222;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .edit-btn, .delete-btn, .complete-btn, .cancel-btn {
+            border: none;
+            border-radius: 5px;
+            padding: 8px 11px;
+            text-decoration: none;
+            cursor: pointer;
+            color: white;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .edit-btn {
+            background: #1769aa;
+        }
+
+        .delete-btn {
+            background: #d93636;
+        }
+
+        .complete-btn {
+            background: #138754;
+        }
+
+        .cancel-btn {
+            background: #b91c1c;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #68768a;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px 4%;
+            }
+
+            .container {
+                width: 96%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>HealthSync | Appointments</h1>
+    <a th:href="@{/doctor/dashboard}">Back to Dashboard</a>
+</header>
+
+<div class="container">
+
+    <div class="top">
+        <div>
+            <h2>Appointment Management</h2>
+            <p>Review patient bookings and manage appointment status.</p>
+        </div>
+
+        <a class="add-btn" th:href="@{/doctor/appointments/add}">
+            + Schedule Appointment
+        </a>
+    </div>
+
+    <div th:if="${successMessage}"
+         class="message success"
+         role="status"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage}"
+         class="message error"
+         role="alert"
+         th:text="${errorMessage}">
+    </div>
+
+    <div class="table-container">
+
+        <table th:if="${appointments != null and !#lists.isEmpty(appointments)}">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient Name</th>
+                    <th>Appointment Date &amp; Time</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Update Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr th:each="appointment : ${appointments}">
+
+                    <td th:text="${appointment.id}">1</td>
+
+                    <td th:text="${appointment.patient.fullName}">
+                        Patient Name
+                    </td>
+
+                    <td th:text="${appointment.appointmentDateTime != null
+                        ? #temporals.format(appointment.appointmentDateTime,
+                            'dd MMM yyyy, hh:mm a')
+                        : 'Not specified'}">
+                        25 Oct 2026, 10:30 AM
+                    </td>
+
+                    <td th:text="${appointment.reason}">
+                        General health checkup
+                    </td>
+
+                    <td>
+                        <span class="status"
+                              th:classappend="${appointment.status == 'COMPLETED'
+                                  ? ' completed'
+                                  : (appointment.status == 'CANCELLED'
+                                      ? ' cancelled'
+                                      : ' scheduled')}"
+                              th:text="${appointment.status}">
+                            SCHEDULED
+                        </span>
+                    </td>
+
+                    <td>
+
+                        <div class="actions"
+                             th:if="${appointment.status == 'SCHEDULED'}">
+
+                            <form th:action="@{/doctor/appointments/status/{id}
+                                      (id=${appointment.id})}"
+                                  method="post"
+                                  onsubmit="return confirm(
+                                      'Mark this appointment as completed?');">
+
+                                <input type="hidden"
+                                       name="status"
+                                       value="COMPLETED">
+
+                                <input type="hidden"
+                                       th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <button type="submit" class="complete-btn">
+                                    Complete
+                                </button>
+                            </form>
+
+                            <form th:action="@{/doctor/appointments/status/{id}
+                                      (id=${appointment.id})}"
+                                  method="post"
+                                  onsubmit="return confirm(
+                                      'Cancel this appointment?');">
+
+                                <input type="hidden"
+                                       name="status"
+                                       value="CANCELLED">
+
+                                <input type="hidden"
+                                       th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <button type="submit" class="cancel-btn">
+                                    Cancel
+                                </button>
+                            </form>
+
+                        </div>
+
+                        <span th:if="${appointment.status != 'SCHEDULED'}">
+                            No status actions
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        <div class="actions">
+
+                            <a class="edit-btn"
+                               th:href="@{/doctor/appointments/edit/{id}
+                                   (id=${appointment.id})}">
+                                Edit
+                            </a>
+
+                            <form th:action="@{/doctor/appointments/delete/{id}
+                                      (id=${appointment.id})}"
+                                  method="post"
+                                  onsubmit="return confirm(
+                                      'Are you sure you want to permanently delete this appointment?');">
+
+                                <input type="hidden"
+                                       th:if="${_csrf != null}"
+                                       th:name="${_csrf.parameterName}"
+                                       th:value="${_csrf.token}">
+
+                                <button type="submit" class="delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <div class="empty"
+             th:if="${appointments == null or #lists.isEmpty(appointments)}">
+
+            <h3>No appointments yet</h3>
+
+            <p>
+                Patient bookings will appear here.
+                You can also schedule an appointment manually.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

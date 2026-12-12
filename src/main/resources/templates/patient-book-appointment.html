@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Book Appointment | HealthSync</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 245px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #102a43;
+            color: white;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .logo span {
+            color: #38bdf8;
+        }
+
+        .subtitle {
+            color: #b8c7d9;
+            font-size: 12px;
+            margin-bottom: 40px;
+        }
+
+        .menu a {
+            display: block;
+            color: #dbeafe;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            transition: 0.3s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .logout-button {
+            width: 100%;
+            padding: 12px;
+            border: 0;
+            border-radius: 8px;
+            background: #dc2626;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+        }
+
+        .logout-button:hover {
+            background: #b91c1c;
+        }
+
+        /* Main Content */
+        .main {
+            margin-left: 245px;
+            padding: 35px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        /* Booking Card */
+        .booking-card {
+            max-width: 750px;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .booking-card h2 {
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 9px;
+            font-size: 14px;
+        }
+
+        input,
+        textarea {
+            display: block;
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .hint {
+            display: block;
+            color: #718096;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        /* Error Message */
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* Buttons */
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: #94a3b8;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 20px;
+            }
+
+            .subtitle {
+                margin-bottom: 15px;
+            }
+
+            .menu a {
+                padding: 10px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .booking-card {
+                padding: 20px;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="logo">Health<span>Sync</span></div>
+
+        <div class="subtitle">PATIENT PORTAL</div>
+
+        <nav class="menu">
+            <a href="/patient/dashboard">Dashboard</a>
+            <a href="/patient/appointments" class="active">My Appointments</a>
+            <a href="/patient/information">My Information</a>
+            <a href="/patient/care-updates">Care Updates</a>
+        </nav>
+
+        <form th:action="@{/logout}" method="post">
+
+            <input type="hidden"
+                   th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+
+        </form>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+        <div class="page-heading">
+            <h1>Book an Appointment 📅</h1>
+
+            <p>
+                Choose a suitable date and time and tell us why you need
+                an appointment.
+            </p>
+        </div>
+
+        <!-- Appointment Form -->
+        <section class="booking-card">
+
+            <h2>Appointment Details</h2>
+
+            <p class="description">
+                Complete the form below to book your appointment.
+                All fields are required.
+            </p>
+
+            <!-- Display validation error -->
+            <div class="error"
+                 th:if="${errorMessage != null}"
+                 th:text="${errorMessage}">
+                Please correct the form details.
+            </div>
+
+            <form th:action="@{/patient/appointments/book}"
+                  method="post">
+
+                <!-- CSRF Protection -->
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <!-- Date and Time -->
+                <div class="form-group">
+
+                    <label for="appointmentDateTime">
+                        Appointment Date &amp; Time *
+                    </label>
+
+                    <input type="datetime-local"
+                           id="appointmentDateTime"
+                           name="appointmentDateTime"
+                           th:value="${appointmentDateTime != null
+                               ? #temporals.format(appointmentDateTime, 'yyyy-MM-dd''T''HH:mm')
+                               : ''}"
+                           required>
+
+                    <span class="hint">
+                        Select a future date and time.
+                    </span>
+
+                </div>
+
+                <!-- Reason -->
+                <div class="form-group">
+
+                    <label for="reason">
+                        Reason for Appointment *
+                    </label>
+
+                    <textarea id="reason"
+                              name="reason"
+                              maxlength="500"
+                              placeholder="Example: General health checkup, fever, follow-up visit..."
+                              th:text="${reason}"
+                              required></textarea>
+
+                    <span class="hint">
+                        Enter the reason for your visit (maximum 500 characters).
+                    </span>
+
+                </div>
+
+                <!-- Form Buttons -->
+                <div class="buttons">
+
+                    <button type="submit" class="btn btn-primary">
+                        Confirm Appointment
+                    </button>
+
+                    <a href="/patient/appointments"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <div class="footer">
+            © 2026 HealthSync | Your Health, Our Priority
+        </div>
+
+    </main>
+
+    <!-- Prevent selecting a past date/time -->
+    <script>
+        const dateInput = document.getElementById("appointmentDateTime");
+
+        function setMinimumDateTime() {
+            const now = new Date();
+
+            const localDateTime = new Date(
+                now.getTime() - now.getTimezoneOffset() * 60000
+            ).toISOString().slice(0, 16);
+
+            dateInput.min = localDateTime;
+        }
+
+        setMinimumDateTime();
+    </script>
+
+</body>
+</html>
